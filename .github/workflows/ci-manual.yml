@@ -1,0 +1,72 @@
+name: ci-manual
+
+on:
+  schedule:
+  - cron: '0 0 * * 0' # every Sunday at midnight
+  workflow_dispatch:
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ci:
+    name: ${{ matrix.os }} (${{ matrix.browser }})
+
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [ubuntu-latest, windows-latest, macos-13, macos-latest]
+        browser: [chrome, edge, firefox]
+        exclude:
+        - os: macos-latest
+          browser: edge
+        - os: macos-latest
+          browser: firefox
+
+    runs-on: ${{ matrix.os }}
+    timeout-minutes: 30
+
+    env:
+      ARTIFACT_SUFFIX: ${{ matrix.os }}-${{ matrix.browser }}-${{ github.run_id }}
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Cypress build
+      uses: cypress-io/github-action@v6
+      with:
+        install-command: make install
+        build: make build
+        runTests: false
+
+    - name: Cypress tests
+      uses: cypress-io/github-action@v6
+      with:
+        install: false
+        start: make start
+        config: baseUrl=${{ env.URL }}
+        wait-on: ${{ env.URL }}
+        wait-on-timeout: 120
+        browser: ${{ matrix.browser }}
+        summary-title: Cypress Results | ${{ matrix.os }} (${{ runner.os }} ${{ runner.arch }}) | ${{ matrix.browser }}
+      env:
+        PORT: 3000
+        URL: http://localhost:3000
+  
+    - name: Upload Cypress screenshots
+      uses: actions/upload-artifact@v5
+      if: failure()
+      with:
+        name: cypress-screenshots-${{ env.ARTIFACT_SUFFIX }}
+        path: cypress/screenshots
+        if-no-files-found: ignore
+
+    - name: Upload Cypress videos
+      uses: actions/upload-artifact@v5
+      if: failure()
+      with:
+        name: cypress-videos-${{ env.ARTIFACT_SUFFIX }}
+        path: cypress/videos
+        if-no-files-found: ignore

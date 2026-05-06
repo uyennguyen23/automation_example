@@ -1,0 +1,119 @@
+import LoadFilePage from '../pages/loadFile.page';
+import ProfileInfoCollectionPage from '../pages/profileInfoCollection.page';
+import ReportContainerPage from '../pages/reportContainer.page';
+
+const loadFilePage = new LoadFilePage();
+const profileInfoCollection = new ProfileInfoCollectionPage();
+const reportContainerPage = new ReportContainerPage();
+
+describe('Test 188: Ask before collecting profile information', () => {
+  const localFile = 'bfmt06d.csv';
+
+  beforeEach(() => {
+    cy.visit('/');
+  });
+
+  it('test 1: load via url and ask before collecting', () => {
+    loadFilePage
+      .checkCollectInfo()
+      .loadFromExampleUrl({isApi: false});
+  });
+
+  it('test 2: load via url and do not ask before collecting', () => {
+    loadFilePage.loadFromExampleUrl();
+  });
+
+  it('test 3: load via local file and ask before collecting', () => {
+    loadFilePage
+      .uploadLocalFileByDragAndDrop(localFile)
+      .checkCollectInfo()
+      .clickNextButtonToLoad();
+
+    profileInfoCollection
+      .verifyElementVisible(profileInfoCollection.modalProfileInfoCollection)
+      .clickElement(profileInfoCollection.allowCollectInfoBtn)
+      .verifyColumnMetaResponse()
+      .verifyExampleColumnMetaLog(profileInfoCollection.commonUrlData)
+  });
+
+  it('test 4: load via local file and do not ask before collecting', () => {
+    loadFilePage
+      .uploadLocalFileByDragAndDrop(localFile)
+      .clickNextButtonToLoad();
+
+    profileInfoCollection
+      .verifyColumnMetaResponse()
+      .verifyElementNotExist(profileInfoCollection.modalProfileInfoCollection)
+  });
+
+  it('test 5: load by copy and paste and ask before collecting', () => {
+    loadFilePage
+      .copyAndPasteToLoadCSV()
+      .checkCollectInfo()
+      .clickNextButtonToLoad();
+
+    profileInfoCollection
+      .verifyElementVisible(profileInfoCollection.modalProfileInfoCollection)
+      .clickElement(profileInfoCollection.allowCollectInfoBtn)
+      .verifyColumnMetaResponse()
+      .verifyExampleColumnMetaLog(profileInfoCollection.localClipboardData)
+  });
+
+  it('test 6: load by copy and paste and do not ask before collecting', () => {
+    loadFilePage
+      .copyAndPasteToLoadCSV()
+      .clickNextButtonToLoad();
+    profileInfoCollection
+      .verifyColumnMetaResponse()
+      .verifyElementNotExist(profileInfoCollection.modalProfileInfoCollection);
+  });
+
+  it('test 7: load via shared report with URL and ask before collecting', () => {
+    loadFilePage.loadFromExampleUrl({weight: 'none'});
+    reportContainerPage.shareReportAndVisitCopiedUrl();
+
+    loadFilePage
+      .checkCollectInfo()
+      .clickNextButtonToLoad();
+    profileInfoCollection.handleProfileInfoCollection(true);
+  });
+
+  it('test 8: load via shared report with URL and do not ask before collecting', () => {
+    loadFilePage.loadFromExampleUrl({weight: 'none'});
+    reportContainerPage.shareReportAndVisitCopiedUrl();
+    loadFilePage
+      .clickNextButtonToLoad()
+      .verifyElementNotExist(profileInfoCollection.modalProfileInfoCollection)
+  });
+
+  it('test 9: load via shared report without URL and ask before collecting', () => {
+    loadFilePage.loadFromExampleUrl({weight: 'none'});
+    reportContainerPage.downloadFile()
+
+    cy.visit('/');
+    loadFilePage
+      .uploadLocalFileByDragAndDrop(loadFilePage.inputExampleCsvFile)
+      .checkCollectInfo()
+      .clickElement(loadFilePage.nextButton);
+
+    profileInfoCollection
+      .verifyElementVisible(profileInfoCollection.modalProfileInfoCollection)
+      .clickElement(profileInfoCollection.allowCollectInfoBtn)
+      .verifyColumnMetaResponse()
+      .verifyExampleColumnMetaLog(profileInfoCollection.commonUrlData)
+      .deleteDownloadedFile('@downloadedFilePath');
+  });
+
+  it('test 10: load via shared report without URL and do not ask before collecting', () => {
+    loadFilePage.loadFromExampleUrl({weight: 'none'});
+    reportContainerPage.downloadFile();
+
+    cy.visit('/');
+    loadFilePage
+      .verifyElementVisible(loadFilePage.modalMainContent)
+      .uploadLocalFileByDragAndDrop(loadFilePage.inputExampleCsvFile)
+      .clickElement(loadFilePage.nextButton)
+      .verifyElementNotExist(profileInfoCollection.modalProfileInfoCollection)
+      .deleteDownloadedFile('@downloadedFilePath');
+  });
+})

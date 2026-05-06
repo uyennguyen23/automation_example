@@ -1,0 +1,118 @@
+ {
+  "weight": "PBAL",
+  "tables": [
+    {
+      "name": "Original Principal Balances ($)",
+      "of": "OBAL",
+      "range": {
+        "bins": [
+          9024,
+          50000,
+          100000,
+          150000,
+          200000,
+          250000,
+          300000,
+          350000,
+          400000,
+          450000,
+          500000,
+          550000,
+          600000,
+          650000,
+          700000,
+          750000,
+          800000,
+          850000,
+          900000,
+          950000,
+          1000000,
+          1050000,
+          1100000,
+          1150000,
+          1200000,
+          1400000,
+          1450000,
+          1650000,
+          1750000,
+          2000000,
+          2150000
+        ],
+        "decimals": 2,
+        "inclusiveness": "left"
+      }
+    },
+    {
+      "name": "Mortgage Rates (%)",
+      "of": "RATE",
+      "range": {
+        "bins": [
+          1.875,
+          4,
+          5,
+          6,
+          7,
+          8,
+          9,
+          10,
+          11,
+          12,
+          13,
+          14,
+          15,
+          16,
+          17,
+          18.25
+        ],
+        "inclusiveness": "left"
+      }
+    }
+  ],
+  "columns": [
+    {
+      "name": "Number of Mortgage Loans",
+      "type": "count",
+      "format": "#,##0"
+    },
+    {
+      "name": "Total Principal Balance",
+      "type": "sum",
+      "of": "PBAL",
+      "format": "#,##0.00"
+    },
+    {
+      "name": "Percentage of Total Principal Balance",
+      "type": "percent",
+      "of": "PBAL",
+      "by": "PBAL",
+      "format": "percent"
+    },
+    {
+      "name": "Weighted Average Mortgage Rate",
+      "type": "weighted avg",
+      "of": "RATE",
+      "by": "PBAL",
+      "format": "#,##0.000"
+    },
+    {
+      "name": "Weighted Average Credit Score",
+      "type": "weighted avg",
+      "of": "FICO",
+      "by": "PBAL",
+      "format": "#,##0"
+    },
+    {
+      "name": "Average Principal Balance",
+      "type": "avg",
+      "of": "PBAL",
+      "format": "#,##0.00"
+    },
+    {
+      "name": "Weighted Average Current LTV",
+      "type": "weighted avg",
+      "of": "CLTV",
+      "by": "PBAL",
+      "format": "#,##0.00"
+    }
+  ]
+}

@@ -1,0 +1,65 @@
+name: ci
+
+on:
+  push:
+    branches: [main]
+    paths-ignore:
+    - '**.md'
+  pull_request:
+    branches: [main]
+    paths-ignore:
+    - '**.md'
+  release:
+    types: [published]
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  ci:
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+
+    steps:
+    - name: Checkout
+      uses: actions/checkout@v5
+
+    - name: Cypress build
+      uses: cypress-io/github-action@v6
+      env:
+        NODE_OPTIONS: "--max-old-space-size=4096"
+      with:
+        install-command: make install
+        build: make build PROD=1
+        runTests: false
+
+    - name: Cypress tests (chrome)
+      uses: cypress-io/github-action@v6
+      with:
+        install: false
+        start: make start PORT=3000 VERBOSE=1
+        config: baseUrl=${{ env.URL }}
+        wait-on: ${{ env.URL }}
+        wait-on-timeout: 30
+        browser: chrome
+        summary-title: Cypress Results (chrome)
+      env:
+        PORT: 3000
+        URL: http://127.0.0.1:3000
+
+    - name: Upload Cypress screenshots
+      uses: actions/upload-artifact@v5
+      if: failure()
+      with:
+        name: cypress-screenshots
+        path: cypress/screenshots
+        if-no-files-found: ignore
+
+    - name: Upload Cypress videos
+      uses: actions/upload-artifact@v5
+      if: failure()
+      with:
+        name: cypress-videos
+        path: cypress/videos
+        if-no-files-found: ignore

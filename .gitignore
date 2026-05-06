@@ -1,0 +1,15 @@
+.vscode
+node_modules
+dist
+cypress/downloads
+cypress/screenshots
+cypress/videos
+public/terms.html
+public/privacy.html
+misc/nginx.conf
+misc/nginx-dev.conf
+misc/nginx-prod.conf
+log
+src/assets/about.html
+src/assets/docs.html
+src/lib/lqsdk-version.ts
