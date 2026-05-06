@@ -35,14 +35,14 @@ jobs:
       uses: actions/checkout@v5
 
     - name: Cypress build
-      uses: cypress-io/github-action@v6
+      uses: cypress-io/github-action@v7
       with:
         install-command: make install
         build: make build
         runTests: false
 
     - name: Cypress tests
-      uses: cypress-io/github-action@v6
+      uses: cypress-io/github-action@v7
       with:
         install: false
         start: make start
