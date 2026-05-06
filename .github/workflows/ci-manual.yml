@@ -56,7 +56,7 @@ jobs:
         URL: http://localhost:3000
   
     - name: Upload Cypress screenshots
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       if: failure()
       with:
         name: cypress-screenshots-${{ env.ARTIFACT_SUFFIX }}
@@ -64,7 +64,7 @@ jobs:
         if-no-files-found: ignore
 
     - name: Upload Cypress videos
-      uses: actions/upload-artifact@v5
+      uses: actions/upload-artifact@v7
       if: failure()
       with:
         name: cypress-videos-${{ env.ARTIFACT_SUFFIX }}
